@@ -1,0 +1,23 @@
+# keys and credentials
+.env
+*.key
+**/vllm-sr/key
+*credential*
+*api-key*
+
+# agent and run state
+.agent-loop/
+.harness/
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+
+# large outputs; publish through release assets
+runs/
+outputs/
+*.mp4
+!courses/*/assets/*.mp4
+*.gguf
+*.safetensors
+*.pt
+*.ckpt

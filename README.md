@@ -55,14 +55,17 @@
 
 ## 深入课
 
-| 课 | 「哇」时刻 | 入门适配 | 仓库 / 状态 |
-|---|---|---|---|
-| 跟机器人对话（Agent · System Two） | 一句话让机器人在仿真里完成任务；任务变难后失败，参与者改 harness 修好 | 最适合，系列门面 | `agentic_robotics_workshop`，2026-12 制作中 |
-| 机器人的快脑（Agent · System One） | 每步决策毫秒级返回，并给出每个判断的置信度；对比「让模型直接选动作」全部失败 | 适合，episode 短，CPU 可跑 | [RoboFastPath](https://github.com/ZJLi2013/RoboFastPath)，已发布（研究原型） |
-| 合成数据工厂 | 一键生成一批示范，数据变成策略，再闭环评测 | 适合；现场计算需从 20–30 分钟压缩 | [Robot_synthetic_data_generation_workshop](https://github.com/PhysicalAI-AIM/Robot_synthetic_data_generation_workshop)，已发布 |
-| Real2Sim 交互数据 | 开抽屉 → 取放 → 关抽屉的长程任务，由代码声明自动生成数据 | 偏进阶 | [interaction_sdg_workshop](https://github.com/PhysicalAI-AIM/interaction_sdg_workshop)，已发布（AAI Day 2026） |
-| 在世界模型里玩 | 参与者给动作，世界模型实时生成画面；与仿真真值并排对比，看它哪里「想象」错了 | 很适合，视觉冲击最强 | 规划中；用 [vLLM-Omni](https://github.com/vllm-project/vllm-omni) 部署世界模型 |
-| 让策略变好（选修） | 现场跑一轮 RL，看 rollout、奖励、更新怎么连起来；加载训好的模型对比前后 | 进阶；只看前后对比时入门可跟 | 规划中；用 [RLinf](https://github.com/RLinf/RLinf) |
+每门课一个子目录，README 写清依赖、是否需要 API key 与限制；已在别的仓库发布的课，子目录只放入口 README。
+
+| 课 | 「哇」时刻 | 硬件 | API key | 状态 |
+|---|---|---|---|---|
+| 01 旗舰课：60 分钟看懂 Physical AI | 同一场景走完数据 → 策略 → 评测 → Agent → 世界模型 | CDNA3 notebook | 是（Duo） | 制作中 |
+| 02 跟机器人对话（Agent · System Two） | 一句话让机器人在仿真里完成任务；任务变难后失败，参与者改 harness 修好 | CDNA3 notebook，仿真 CPU 渲染 | 是（Duo） | 2026-12 制作中 |
+| [03 机器人的快脑（Agent · System One）](courses/03-robot-fast-brain/README.md) | 每步决策给出每个判断的置信度；对比「让模型直接选动作」全部失败 | 仿真 CPU；决策模型 MI300X 自部署或 Duo | 用 Duo 时需要 | 已发布（研究原型） |
+| [04 合成数据工厂](courses/04-synthetic-data-factory/README.md) | 一键生成一批示范，数据变成策略，再闭环评测 | CDNA3 notebook / RDNA docker | 否 | 已发布 |
+| [05 Real2Sim 交互数据](courses/05-real2sim-interaction-data/README.md) | 开抽屉 → 取放 → 关抽屉的长程任务，由代码声明自动生成数据 | 仅 CDNA3 | 否 | 已发布（AAI Day 2026） |
+| 06 在世界模型里玩 | 参与者给动作，世界模型实时生成画面；与仿真真值并排对比，看它哪里「想象」错了 | CDNA3，[vLLM-Omni](https://github.com/vllm-project/vllm-omni) 部署 | 否 | 规划中 |
+| 07 让策略变好（选修） | 现场跑一轮 RL，看 rollout、奖励、更新怎么连起来；加载训好的模型对比前后 | CDNA3，[RLinf](https://github.com/RLinf/RLinf) | 否 | 规划中 |
 
 ### 跟机器人对话（System Two）
 
@@ -89,10 +92,6 @@
 | 25–40 | 谁来判定成功：决策模型看末帧判断是否完成，与环境判定对比，算误报率 | [RUIBench](https://arxiv.org/abs/2611.31115)：失败回合中 82.1% 仍被 agent 声明完成 |
 | 40–50 | 难任务失败后，把一次成功写回技能，再跑一次 | [RoboRSI](https://github.com/nssmd/RoboRSI)、[ASPIRE](https://research.nvidia.com/labs/gear/aspire/) |
 
-### 机器人的快脑（System One）
-
-决策模型只回答局部是 / 否题，意图表组合成动作，确定性几何控制执行，成功由仿真判定。[RoboJEV](https://github.com/lykycy123/RoboJEV) pick-and-place、种子 2000–2009 上：模型直接八选一动作 0/10，[Decision-1.0-Nox-4B](https://huggingface.co/llm-semantic-router/Decision-1.0-Nox-4B) 回答七个局部谓词 9/10，代码精确谓词 10/10。谓词都能从仿真特权状态精确算出，这说明接口拆分可行，不说明模型强于规则——这一点本身就是课上要讲的。只需 MuJoCo + OSMesa，CDNA3 notebook 可跑。
-
 ### 在世界模型里玩
 
 参与者输入动作，看动作条件世界模型生成接下来的画面，再与仿真真值并排比较。候选模型取自组织内已移植的 fork：[Matrix-Game](https://github.com/SkyworkAI/Matrix-Game)（[fork](https://github.com/PhysicalAI-AIM/Matrix-Game)）、[RealWonder](https://github.com/liuwei283/RealWonder)（[fork](https://github.com/PhysicalAI-AIM/RealWonder)）、[HyDRA](https://github.com/H-EmbodVis/HyDRA)（[fork](https://github.com/PhysicalAI-AIM/HyDRA)），经 [vLLM-Omni](https://github.com/vllm-project/vllm-omni) 部署。
@@ -110,18 +109,19 @@
 - notebooks.amd.com 能否使用自定义镜像，单次 lab 时长上限。
 - LIBERO 在 CDNA3 JupyterLab 中无显示渲染的可行性。
 - 各 agent 环节在 `vllm-sr/auto` 路由下的实际成功率；讲师预跑后才能定任务清单。
-- vllm-sr `/v1/systemone` 的问题格式与 RoboFastPath 客户端（`Choice`、`Noul`）是否直接兼容；不兼容时在 `providers/` 加一个 vllm-sr provider。
+- vllm-sr `/v1/systemone` 是否接受 RoboFastPath 客户端的 `noul` 问题格式；不兼容时在 RoboFastPath 的 `providers/` 加一个 Duo provider。
 - 世界模型在 notebook 环境里能否流式出帧，帧率是否够交互。
 
-## 每门课的共用约定
+## 待补素材
 
-- **只放胶水**：notebook、Dockerfile、构建脚本；重依赖构建时从官方上游拉取，不 vendoring。
-- **依赖来源表**：每个依赖写来源、许可证、由哪个镜像烘入；非开放许可证（如 NVIDIA research-only 的权重）单独标出边界。
-- **三档兜底**：现场运行、缓存结果、录制视频，任何一步断了都能接着讲。
-- **按硬件分路线**：CDNA3 与 RDNA 各一条，写清时长与差异。
-- **双语**：README 与 notebook 提供中英文。
-- **失败也留证据**：公开失败样例与区间，不只展示成功回合。
-- **AI 使用披露**：写明工具与参与程度。
+- 05 Real2Sim 交互数据：一张实际运行截图或动图（抽屉任务执行中的画面）。
+- 01、02、06、07：课程做出后用真实运行画面作首图；之前用 Mermaid 示意图。
+
+## 贡献与许可
+
+新课程与修改的收录条件、目录结构、README 必填项与图示要求见 [CONTRIBUTING.md](CONTRIBUTING.md)，课程 README 从 [docs/course-template.md](docs/course-template.md) 开始；AI 使用见 [AI_POLICY.md](AI_POLICY.md)，安全与 API key 见 [SECURITY.md](SECURITY.md)，行为准则见 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)。
+
+代码以 [MIT](LICENSE) 授权，讲义与图示以 [CC BY 4.0](LICENSE-CONTENT) 授权；课程用到的第三方项目、模型与数据保留各自许可证，列在各课程 README。
 
 ## 参考与引用
 
